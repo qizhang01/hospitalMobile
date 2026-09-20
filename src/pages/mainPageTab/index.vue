@@ -75,7 +75,6 @@
 	import rfSearchBar from '@/components/rf-search-bar';
     import patientInfoList from './patientInfoList'
 	import { mapMutations, mapState} from 'vuex';
-    import {computed} from 'vue'
     import {patientRelationship} from './option.js'
     import {taskStatesUrl, workflowsUrl, suppliesUrl, usersUrl, wardUrl} from '@/api/login'
     import mSearch from '@/components/rf-search/rf-search';
@@ -114,25 +113,31 @@
 		onPageScroll(e) {
 			this.scrollTop = e.scrollTop;
 		},
-
         onLoad(options) {
-            this.getSupply();
-            this.getTaskState();
-            this.getUsers();
-            this.getWorkflows()
-            this.getNewDoctorAdviceList()
-            this.getHighTempratureList()
-            this.getAllergyList()
-            setTimeout(()=>{
-                this.getPatientList()
-            }, 1000)
-            if(uni.getStorageSync('userInfo')){
-                this.$mStore.commit('login', uni.getStorageSync('userInfo'));
+            if(this.cachePatientsList.length==0){
+                this.getSupply();
+                this.getTaskState();
+                this.getUsers();
+                this.getWorkflows()
+                this.getNewDoctorAdviceList()
+                this.getHighTempratureList()
+                this.getAllergyList()
+                setTimeout(()=>{
+                    this.getPatientList()
+                }, 1000)
+                if(uni.getStorageSync('userInfo')){
+                    this.$mStore.commit('login', uni.getStorageSync('userInfo'));
+                }
+            }else {
+                this.patientList = this.cachePatientsList;
+                this.setPatientGroupList(this.cachePatientsList)
+                this.loading = false
             }
         },
 		// 下拉刷新
-		onPullDownRefresh() {
-
+		async onPullDownRefresh() {
+            await this.getPatientList()
+            uni.stopPullDownRefresh()
 		},
 		// 加载更多
 		onReachBottom() {
@@ -396,7 +401,7 @@
                 
                 const allergyPatientNum= patientList.filter(item=>item.Allergy).length
                 const ArrearFlag = patientList.filter(item=>item.ArrearFlag==1).length
-                const finishNum = patientList.filter(item=>item.DischargeStatus!=='INHOSPITAL').length
+
                 const surgeryPatientNum = patientList.filter(item=>item.SurgeryHistory).length
                 const newDoctorAdviceNum = patientList.filter(item=>item.hasNewDoctorAdvice).length
                 const highTemperatureNum = patientList.filter(item=>item.isHighTemperature).length

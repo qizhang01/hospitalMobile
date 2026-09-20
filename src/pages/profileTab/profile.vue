@@ -13,7 +13,7 @@
 						:src="avatar"
 					></image>
 					<text class="username">
-						{{$store.state.userInfo.name}}
+						{{$store.state.userInfo && $store.state.userInfo.name}}
 					</text>
 				</view>
 			</view>

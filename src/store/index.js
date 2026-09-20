@@ -84,6 +84,7 @@ const store = new Vuex.Store({
 			state.userInfo = null;
 			uni.removeStorageSync('accessToken');
 			uni.removeStorageSync('userInfo');
+            state.cachePatientsList =[]
 		},
 
 
