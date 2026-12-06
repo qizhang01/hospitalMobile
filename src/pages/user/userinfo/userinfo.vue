@@ -38,7 +38,7 @@
 				/>
 			</view>
 			<view class="input-item">
-				<text class="tit">昵　称</text>
+				<text class="tit">昵 称</text>
 				<input
 					type="text"
 					v-model="profileInfo.nickname"
@@ -46,7 +46,7 @@
 				/>
 			</view>
 			<view class="input-item">
-				<text class="tit">姓　名</text>
+				<text class="tit">姓 名</text>
 				<input
 					type="text"
 					v-model="profileInfo.realname"
@@ -54,7 +54,7 @@
 				/>
 			</view>
 			<view class="input-item">
-				<text class="tit">性　别</text>
+				<text class="tit">性 别</text>
 				<radio-group @change="handleGenderChange">
 					<label
 						class="gender-item"
