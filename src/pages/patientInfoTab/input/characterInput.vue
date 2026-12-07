@@ -442,6 +442,8 @@ import uniDatetimePicker from '@dcloudio/uni-ui/lib/uni-datetime-picker/uni-date
 import { mapState } from 'vuex';
 import {vitalsUrl, eventUrl} from '@/api/login'
 import {getTimePeriodByHour}  from '@/utils/util'
+import logger from '@/utils/logger'
+
 import {temperature, pulseList, breatheWay, allergy, pulseCondition,weight,
     tongueCondition,climate, other, diGaoXin, eventName, stoolOptions, urinateOptions} from './option.js'
 
@@ -855,11 +857,12 @@ export default {
 
         async submit(){
             const params = this.generateBody()
-            
+            logger.info('submit 病人体征录入数据:', params)
             if(Object.keys(params).length>0 || this.eventNameIndex>-1) {
                 this.loading = true
                 if(Object.keys(params).length>0){
                     this.$http.put(vitalsUrl, params).then(res=>{
+                        logger.info('体征录入成功:', res)
                         this.$mHelper.toast('体征提交成功');
                     })
                 }
@@ -880,8 +883,9 @@ export default {
                 text1: this.eventName[this.eventNameIndex], 
                 name: '事件'
             }
-
+            logger.info('submit 病人事件录入数据:', params)
             this.$http.post(eventUrl, params).then(res=>{
+                logger.info('事件录入成功:', res)
                 this.$mHelper.toast('事件提交成功');
             })
         },

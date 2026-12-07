@@ -7,7 +7,7 @@
                     <uni-steps :options="stepList" :active="stepList.findIndex(item=>item.title==currentStep)" />
                 </view>
                 <scroll-view scroll-y="true" style="height: 76vh;">
-                    <view v-for="(item, index) in this.taskList">
+                    <view v-for="(item, index) in this.taskList" :key="item.patientInfo.PatientId">
                         <uni-card :is-shadow="true" style="margin: 15px 8px; padding:0px" :class="'bg-' + themeColor.name">
                             <view class="" >
                                 <text class="item rf-bolder">{{ item.patientInfo.BedNo }}床 |</text>
@@ -72,6 +72,7 @@
 import rfLoadMore from '@/components/rf-load-more/rf-load-more';
 import { mapState } from 'vuex';
 import {taskUrl, getInpatientTasksById} from '@/api/login'
+import logger from '@/utils/logger'
 
 export default {
 	components: {
@@ -116,14 +117,21 @@ export default {
                 if(newVal) {
                     const stringCode = newVal + ''
                     if(/^WD(\d{5,6})/.test(stringCode)){
+                        logger.info('scanCode by wristband', stringCode)
                         this.Wristband = stringCode.slice(2)
                         //腕带
                         if(this.taskList.length==0){
+                            logger.info('scanCode by wristband, but no taskList', '请先扫描药品二维码')
                             return this.$mHelper.toast('请先扫描药品二维码');
                         } else if(this.patientInfo.Wristband!=this.Wristband) {   
+                            logger.info('scanCode by wristband, but wristband mismatch', {
+                                patientInfoWristband: this.patientInfo.Wristband,
+                                Wristband: this.Wristband
+                            });
                             this.$mHelper.toast(`腕带不是此患者`);
                         }else if( this.patientInfo.Wristband==this.Wristband){
                             if(this.currentStep=='执行'){
+                                logger.info('scanCode by wristband, execute step', this.patientInfo.PatientId)
                                 //首先查询是否有正在执行中的药品，有的话先结束
                                 await this.getExcutingInfo(this.patientInfo.PatientId)
                                 this.operate()
@@ -131,6 +139,7 @@ export default {
                         }
                     }else {
                         //瓶贴
+                        logger.info('scanCode by bottleLabel', stringCode)
                         this.getInfo(stringCode)
                     }
                 }
@@ -203,6 +212,7 @@ export default {
             }
 
             if(this.currentStep=='收药'){
+                logger.info('收药操作 by inpatient', res.inpatient)
                 this.patientInfo = this.cachePatientsList.filter(item=> item.PatientId==res.inpatient)[0]
             }
 
@@ -216,6 +226,7 @@ export default {
             }else {
                 let isSameStep = this.currentStep == res.steps[0].name
                 if(!isSameStep){
+                    logger.warn('扫描的二维码不是同一个步骤', this.taskStateMap.get(res.state).name);
                     return this.$mHelper.toast(`状态: ${this.taskStateMap.get(res.state).name}, 不能进行此操作`);
                 }
             }
@@ -257,11 +268,15 @@ export default {
         operate(){
             this.loading = true
             const allTaskList = this.taskList.map(item=>item.task).flat()
+            logger.info('operate by allTaskList', allTaskList)
             const requestList = allTaskList.map(task=>this.$http.post(taskUrl + `/${task.id}/${this.stepsCodeList[0]}`))
+            logger.info('operate by requestList', requestList)
             Promise.all(requestList).then(res=>{
+                logger.info('operate success', res)
                 this.$mHelper.toast(`${this.currentStep}成功`);
                 this.handleSumbitSuccess()
             }).catch((err)=>{
+                logger.error('operate error', err)
                 this.$mHelper.toast(err);
                 this.loading = false
             })
@@ -269,8 +284,13 @@ export default {
 
         async finish(){
             this.loading = true
-            const res = await this.$http.post(taskUrl + `/${this.taskList[0].task[0].id}/finish`)
+            logger.info('拔针完成操作 by taskList id', this.taskList[0].task[0].id)
+            const res = await this.$http.post(taskUrl + `/${this.taskList[0].task[0].id}/finish`).catch(err=>{
+                logger.error('拔针完成 error', err)
+                this.loading = false
+            })
             if(res){
+                logger.info('拔针完成 success', res)
                 this.$mHelper.toast('拔针完成');
                 this.reset()
                 this.isInvolving = false
@@ -284,17 +304,25 @@ export default {
                 remark: this.inputValue2
             })
             if(res){
+                logger.info('保存成功', res)
                 this.$mHelper.toast('保存成功');
                 this.loading = false
             }
         },
 
         async getExcutingInfo(inpatient){
+            logger.info('getExcutingInfo by inpatient', inpatient)
             const res = await this.$http.get(getInpatientTasksById(inpatient)+ '?active=true')
+            logger.info('getExcutingInfo result', res)
             const filterItem = res.filter(item=>item.state==51)
             if(filterItem.length > 0){
                 const id = filterItem[0].id
-                await this.$http.post(taskUrl + `/${id}/finish`)
+                logger.info('automate finish by id', id)
+                await this.$http.post(taskUrl + `/${id}/finish`).then(res=>{
+                    logger.info('automate finish success', res)
+                }).catch(err=>{
+                    logger.error('automate finish error', err)
+                })
             }
         }
 	}

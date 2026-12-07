@@ -80,6 +80,8 @@
     import mSearch from '@/components/rf-search/rf-search';
     import { getDiffDays, getStandardTime } from '@/utils/util'
     import {get2Digtal} from '@/utils/util'
+    import logger from '@/utils/logger'
+
     let newDoctorAdviceList = []
     let highTemperatureList = []
     let injectionList = []
@@ -255,7 +257,7 @@
 
             async getNewDoctorAdviceList(){
                 const userInfo = uni.getStorageSync('userInfo');
-                
+                logger.log('getNewDoctorAdviceList by wardsIdList', userInfo.wards)
                 // 获取新医嘱列表
                 await Promise.all(userInfo.wards.map(item=>this.$http.get(`/api/ward/${item.id}/orders?from=${encodeURIComponent(getStandardTime(new Date()))}`))).then(data => {
                     data.flat().forEach(item=>{
@@ -271,7 +273,7 @@
             
             async getHighTempratureList(){
                 const userInfo = uni.getStorageSync('userInfo');
-                
+                logger.log('getHighTempratureList by wardsIdList', userInfo.wards)
                 // 获取高温病人列表
 
                 const fromTime = encodeURIComponent(getStandardTime(new Date(new Date().getTime() - 24 * 60 * 60 * 1000)))
@@ -285,6 +287,7 @@
             async getAllergyList(){
                 const userInfo = uni.getStorageSync('userInfo');
                 const wardsArr = userInfo.wards
+                logger.log('getAllergyList by wardsIdList', wardsArr)
                 // 获取过敏病人列表
 
                 await Promise.all(wardsArr.map(item=>this.$http.get(`/api/ward/${item.id}/vitals?name=药物过敏1`))).then(data => {
@@ -312,6 +315,7 @@
 
                 // 获取手术病人列表
                 let surgeryList = []
+                logger.log('getSurgeryList by patientList', patientList.map(item=>item.PatientId))
                 await Promise.all(patientList.map(item=>this.$http.get(`/api/event?inpatient=${item.PatientId}`))).then(data => {
                     data.flat().forEach(el=>{
                         if(el.name=='手术'){
@@ -324,6 +328,7 @@
 
             async getPatientList(type="") {
                 const userInfo = uni.getStorageSync('userInfo');
+                logger.log('getPatientList by wardsIdList', userInfo.wards);
                 const requestArr = userInfo && userInfo.wards.map(item=>{
                     return this.$http
                             .get(`${wardUrl}/${item.id}/inpatients`)
@@ -378,12 +383,14 @@
             },
 
             async getSupply(){
+                logger.log('getSupply')
                 const res = await this.$http.get(suppliesUrl)
                 if(res){
                     this.setSupply(res)
                 }
             },
             async getWorkflows(){
+                logger.log('getWorkflows')
                 const res = await this.$http.get(workflowsUrl)
                 if(res){
                     this.setWorkflows(res)
@@ -391,6 +398,7 @@
             },
 
             async getTaskState(){
+                logger.log('getTaskState')
                 const res = await this.$http.get(taskStatesUrl)
                 if(res){
                     this.setTaskState(res)

@@ -79,6 +79,7 @@ import rfLoadMore from '@/components/rf-load-more/rf-load-more';
 import {selectList} from './infoList.js';
 import { mapMutations , mapState,mapGetters} from 'vuex';
 import {taskUrl, wardUrl} from '@/api/login'
+import logger from '@/utils/logger'
 
 export default {
 	components: {
@@ -175,10 +176,12 @@ export default {
 
 	
 		async getPatientList(type="", selectedValue="2901") {
+			logger.info('getPatientList by wardsId',  selectedValue)
 			const res = await this.$http
 				.get(`${wardUrl}/${selectedValue}/inpatients`)
 				
 			 if(res){
+				logger.info('getPatientList by wardsId', res)
 				this.loading = false;
 				if (type === 'refresh') {
 					uni.stopPullDownRefresh();

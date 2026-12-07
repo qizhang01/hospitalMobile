@@ -38,6 +38,7 @@
     import periodSelect from './components/periodSelect.vue';
     import {typeOption, timeOption} from './data'
     import {taskUrl, vitalUrl} from '@/api/login'
+    import logger from '@/utils/logger'
 
 	export default {
 		components: {
@@ -125,6 +126,7 @@
             },
 
             async getVitalByPatientId(id, fromTime, toTime){
+                logger.info('getVitalByPatientId by patientId', id, fromTime, toTime)
                 this.loading = true
                 let url = ''
                 if(fromTime&&toTime){

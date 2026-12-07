@@ -58,6 +58,7 @@
 	import {doctorAdviceList, periodList, stopList, allOptionsList} from '@/pages/doctorTipsTab/infoList.js'
     import { mapState } from 'vuex';
     import {taskUrl, inpatientUrl} from '@/api/login'
+	import logger from '@/utils/logger'
 
     const allSupplyCode=allOptionsList.map(item=>item.code)
 	/* eslint-disable */
@@ -182,10 +183,15 @@
 			},
 
 			async getoriginAdviceList(type) {
+				logger.log('getoriginAdviceList by patientId', this.patientInfo.PatientId)
                 const res = await this.$http
-                    .get(`${inpatientUrl}/${this.patientInfo.PatientId}/orders`)
+                    .get(`${inpatientUrl}/${this.patientInfo.PatientId}/orders`).catch(err=>{
+						logger.error('getoriginAdviceList error', err)
+						this.loading = false;
+					})
                     
                 if(res){
+                    logger.log('getoriginAdviceList by patientId', res)
                     this.loading = false;
                     if (type === 'refresh') {
                         uni.stopPullDownRefresh();

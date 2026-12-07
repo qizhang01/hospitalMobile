@@ -49,6 +49,8 @@
     import timeSelect from '../../lifeSignQuery/components/timeSelect.vue';
 	import { mapMutations, mapState } from 'vuex';
     import { getStandardTime } from '@/utils/util'
+    import logger from '@/utils/logger'
+
 	export default {
         computed: mapState(['cachePatientsList']),
 		components: {
@@ -106,14 +108,16 @@
                 this.loading = true
                 const fromTime = encodeURIComponent(getStandardTime(new Date()))
                 const userInfo = uni.getStorageSync('userInfo');
-                
+                logger.log('getTempatureNoSurveyList by wardsIdList', userInfo.wards)
                 // 获取新医嘱列表
                 Promise.all(userInfo.wards.map(item=>this.$http.get(`/api/ward/${item.id}/vitals?from=${fromTime}&name=体温`)))
                 .then(data=>{
+                    logger.log('getTempatureNoSurveyList by wardsIdList', data)
                     const hasDataList = data.flat().map(item=> item.inpatient)
                     this.dataList = this.cachePatientsList.filter(item=> !hasDataList.includes(item.PatientId))
                     this.loading = false
                 }).catch(err=>{
+                    logger.error('getTempatureNoSurveyList error', err)
                     this.loading = false
                 })
             },

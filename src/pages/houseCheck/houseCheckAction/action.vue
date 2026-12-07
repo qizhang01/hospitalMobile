@@ -135,6 +135,7 @@ import {formatTime} from '@/utils/util.js'
 import {abnormalList} from '../option.js'
 import { mapState, watch} from 'vuex';
 import {inspectUrl} from '@/api/login'
+import logger from '@/utils/logger'
 
 let timer=null
 export default {
@@ -247,13 +248,16 @@ export default {
         },
 
         async handleSubmit(){
-            const res = await this.$http.post(inspectUrl,{
+            const params = {
                 inpatient: this.patientInfo.PatientId, 
                 state: this.isNormal? 'NORMAL': "ABNORMAL", 
                 remark: this.isNormal? '': this.inputVal? this.inputVal: this.abnormalVal
-            })
+            }
+            logger.info('handleSubmit by patientId', params)
+            const res = await this.$http.post(inspectUrl,params)
             if(res){
                 this.$mHelper.toast('提交成功');
+                logger.info('handleSubmit success', res);
             }
         },
 

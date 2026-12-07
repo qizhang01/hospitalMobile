@@ -46,6 +46,7 @@ import {typeList, dateList} from './option.js'
 import periodSelect from '@/pages/lifeSignQuery/components/periodSelect.vue';
 import lineCell from '../../coms/lineCell.vue';
 import {getInspectRecordUrl} from '@/api/login'
+import logger from '@/utils/logger'
 
 let cacheList = []
 export default {
@@ -102,9 +103,10 @@ export default {
         getInspectList(){
             this.loading = true
             const userInfo = uni.getStorageSync('userInfo');
+			logger.info('getInspectList by wards', userInfo.wards)
             Promise.all(userInfo.wards.map(item=>this.$http.get(getInspectRecordUrl(item.id))))
             .then(data=>{
-
+                logger.info('getInspectList success', data)
                 let mergeList= data.flat().map(item=>{
                     const filterItem = this.cachePatientsList.filter(el=>{
                         return el.PatientId == item.inpatient
@@ -121,7 +123,10 @@ export default {
                 this.patientList = mergeList
                 cacheList = mergeList
                 this.loading = false
-            })
+            }).catch(err=>{
+				logger.error('getInspectList error', err)
+				this.loading = false
+			})
         },
 
 

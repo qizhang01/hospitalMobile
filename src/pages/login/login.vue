@@ -81,6 +81,7 @@
 <script>
 import {loginUrl, logoutUrl } from '@/api/login';
 import {mapState} from 'vuex'
+import logger from '@/utils/logger'
 
 export default {
     computed: {
@@ -125,6 +126,7 @@ export default {
 		// 登录
 		async toLogin() {
             if(this.serviceAdress.trim() === '' && process.env.NODE_ENV !== 'development'){
+				logger.warn('请设置服务器地址')
                 this.$mHelper.toast('请设置服务器地址')
                 return
             }
@@ -133,16 +135,19 @@ export default {
                 employee_no: this.loginParams.employee_no,
                 password: this.loginParams.password
             }
+			logger.info('开始登陆账户，登录参数', params)
 			await this.$http
 				.post(loginUrl, params)
 				.then(r => {
+					logger.info('登录成功，返回数据', r)
 					this.$mHelper.toast('恭喜您，登录成功！');
 					this.$mStore.commit('login', r);
                     this.btnLoading = false;
                     // uni.navigateTo({ url: '/pages/mainPageTab/index' })
                     this.$mRouter.reLaunch({ route: '/pages/mainPageTab/index' })
 				})
-				.catch(() => {
+				.catch((err) => {
+					logger.error('登录失败，错误信息', err)
 					this.btnLoading = false;
 				});
 		},
