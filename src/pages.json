@@ -12,16 +12,12 @@
 			"path": "pages/mainPageTab/index",
 			"style": {
 				"enablePullDownRefresh": true,
-				"navigationBarBackgroundColor": "#fff",
-				"navigationBarTextStyle": "black",
-				"backgroundColorTop": "#F7F7F7",
-				"backgroundColorBottom": "#F7F7F7",
+                "navigationBarTitleText": "患者列表",
 				"onReachBottomDistance": 50,
-				"navigationStyle": "custom",
 				"app-plus": {
-					"titleNView": false,
+					"titleNView": true,
                     "tabBar": {
-                        "visible": false  // 关键配置项
+                        "visible": true  // 关键配置项
                     },
 					"pullToRefresh": {
 						"support": true,
@@ -75,9 +71,10 @@
 		{
 			"path": "pages/login/login",
 			"style": {
-				"enablePullDownRefresh": true,
+				"enablePullDownRefresh": false,
 				"navigationBarTitleText": "登录",
 				"app-plus": {
+                    "titleNView": false,
 					"bounce": "none",
 					"pullToRefresh": {
 						"support": true,
@@ -128,7 +125,7 @@
 			"path": "pages/document/index",
 			"style": {
 				"enablePullDownRefresh": true,
-				"navigationBarTitleText": "患者信息",
+				"navigationBarTitleText": "文书管理",
 				"app-plus": {
 					"pullToRefresh": {
 						"support": true,
@@ -157,7 +154,6 @@
 		{
 			"path": "pages/profileTab/profile",
 			"style": {
-				"navigationBarTitleText": "我的",
 				"app-plus": {
 					"bounce": "none",
 					"titleNView": {
@@ -210,9 +206,21 @@
                 {
 					"path": "timeRecord/index",
 						"style": {
-							"navigationBarTitleText": "排药"
+							"navigationBarTitleText": "时间记录"
 						}
-				}
+				},
+                {
+                    "path": "input/characterInput",
+					"style": {
+						"navigationBarTitleText": "体征录入"
+					}
+                },
+                {
+                    "path": "sheetList/index",
+					"style": {
+						"navigationBarTitleText": "文书列表"
+					}
+                }
 			]
 		},
 		// 设置
@@ -301,7 +309,11 @@
 				{
 					"path": "/houseCheckAction/action",
 					"style": {
-						"navigationBarTitleText": "病区巡视"
+						"navigationBarTitleText": "病区巡视",
+                        "app-plus": {
+							"titleNView": false,
+							"animationType": "slide-in-bottom"
+						}
 					}
 				},
                 {
@@ -313,7 +325,7 @@
                 {
 					"path": "/operate/index",
                     "style": {
-                        "navigationBarTitleText": "具体操作"
+                        "navigationBarTitleText": "操作"
                     }
 				}
 			]
@@ -321,10 +333,10 @@
 
 	],
 	"globalStyle": {
-		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "护理系统",
-		"navigationBarBackgroundColor": "#F8F8F8",
-		"backgroundColor": "#f8f8f8"
+		"navigationBarTextStyle": "white",
+		// "navigationBarTitleText": "护理系统",
+		"navigationBarBackgroundColor": "#0081ff",
+		"backgroundColor": "#0081ff"
 	},
 	"tabBar": {
 		"color": "#C0C4CC",
@@ -336,7 +348,7 @@
 				"pagePath": "pages/mainPageTab/index",
 				"iconPath": "static/tab-home.png",
 				"selectedIconPath": "static/tab-home-rf.png",
-				"text": "首页"
+				"text": "患者列表"
 			},
 			{
 				"pagePath": "pages/patientInfoTab/list",
@@ -347,7 +359,7 @@
 			{
 				"pagePath": "pages/houseCheck/index",
 				"iconPath": "static/tab-notify.png",
-				"selectedIconPath": "static/tab-cart-rf.png",
+				"selectedIconPath": "static/tab-home-rf.png",
 				"text": "病区巡视"
 			},
 			{
