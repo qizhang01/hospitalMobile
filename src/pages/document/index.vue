@@ -1,7 +1,7 @@
 <template>
 	<view class="rf-category">
 		<!--顶部搜索导航栏-->
-		<view class="input-box">
+		<!-- <view class="input-box">
 			<view class="iconfont iconzhuyedefuben"  :class="'text-'+themeColor.name" @tap.stop="toHome"></view>
 			<input
 				@tap.stop="toSearch"
@@ -11,37 +11,50 @@
 				placeholder-style="color:#ccc;"
 			/>
 			<view class="iconfont iconsousuo2" @tap.stop="toSearch"></view>
+		</view> -->
+		<view>
+			<text>{{ patientInfo.Name }}</text>
+			<text>{{ patientInfo.BedNo }}</text>
+			<text>{{ patientInfo.PhysiSexName }}</text>
 		</view>
+		<uni-section title="选择文书" type="line">
+			<!-- <view class="uni-px-5 uni-pb-5">
+				    <uni-data-select
+						v-if="range.length > 0"
+						v-model="value"
+						:localdata="range"
+						@change="change"
+						:clear="false"
+					></uni-data-select>
+			</view> -->
+			<view class="uni-list-cell">
+				<view class="uni-list-cell-left">
+					当前选择
+				</view>
+				<view class="uni-list-cell-db">
+					<picker @change="bindPickerChange" :value="value" :range="documentList">
+						<view class="uni-input">{{documentList[value]}}</view>
+					</picker>
+				</view>
+			</view>
+		</uni-section>
 		<view
 			class="category-list"
 			@touchmove.stop.prevent="moveHandle"
 			>
-			<!-- 左侧分类导航 -->
-			<scroll-view scroll-y="true" class="left">
-				<view
-					class="row"
-					v-for="(fItem, fIndex) in documentList"
-					:key="fItem.id"
-					:class="[fIndex === showCategoryIndex ? 'on' : '']"
-					@tap="showCategory(fIndex)"
-				>
-					<view class="text">
-						<view class="block" :class="'bg-'+themeColor.name"></view>
-						{{ fItem.title }}
-					</view>
-				</view>
-			</scroll-view>
 			<!--右侧子导航-->
-			<scroll-view scroll-y="true" class="right">
-				 <view v-if="showCategoryIndex===0">
-					<document1></document1>
+			<scroll-view scroll-y="true">
+				 <!-- <view v-if="showDocumentIndex===0">
+					<inspectRecord></inspectRecord>
 				 </view>
-				<view v-else-if="showCategoryIndex===1">
-				  <document2 ></document2>
+				<view v-else-if="showDocumentIndex===1">
+				  <HeartElectricityRecord ></HeartElectricityRecord>
 				</view>
 				<view v-else-if="showCategoryIndex===2">
 				  <document3 ></document3>
-				</view>
+				</view> -->
+				<!-- <inspectRecord></inspectRecord> -->
+				 <HeartElectricityRecord ></HeartElectricityRecord>
 			</scroll-view>
 		</view>
 		<!--加载动画-->
@@ -61,39 +74,31 @@
 <script>
 
 import rfSearchBar from '@/components/rf-search-bar';
-import document1 from './document1.vue';
+import inspectRecord from './inspectRecord.vue';
+import HeartElectricityRecord from './heartElectricityRecord.vue';
 import document2 from './document2.vue';
 import document3 from './document3.vue';
 import { mapMutations } from 'vuex';
-import {documentList} from './document.js'
+import {documentList} from './options.js'
+
 export default {
 	components: {
 		rfSearchBar,
-		document1,
+		inspectRecord,
+		HeartElectricityRecord,
 		document2,
 		document3
 	},
 	data() {
 		return {
 			hotSearchDefault: '请输入关键字', // 搜索默认关键字
-			showCategoryIndex: 0, // 一级菜单高亮显示序号
-			documentList: documentList, // 分类列表
+			value: 0,
+			showDocumentIndex: 0, // 文书index
+			documentList: documentList.map(item=>item.text), // 分类列表
 			specClass: 'none', // 规格弹窗
-			productDetail: {}, // 商品详情
 			search: {},
-			cateTop: {}, // 分类通用广告图
 			loading: true,
-			styleCateType: this.$mSettingConfig.styleCateType,
-			errorImage: this.$mAssetsPath.errorImage,
-			currentCateId: '',
-			categoryProductList: [],
-			price: '',
-			total_sales: '',
-			loadingType: 'more',
-			page: 1,
-			productLoading: true,
-			currentSecondDocumentList: [],
-			categoryInvertedIndex: 0
+			patientInfo:{},
 		};
 	},
 	computed: {
@@ -102,8 +107,10 @@ export default {
 
 	},
 	// 每次页面显示 执行该方法
-	onLoad() {
-
+	onLoad(options) {
+        if(options.patientInfo) {
+            this.patientInfo = JSON.parse(options.patientInfo)
+        }
 	},
 	methods: {
 		hideSpec() {
@@ -133,6 +140,15 @@ export default {
 				route: `/pages/index/search/search?data=${JSON.stringify(this.search)}`
 			});
 		},
+
+		change(e) {
+			console.log('单选值:', e);
+			console.log("value", this.value)
+		},
+
+		bindPickerChange(e) {
+            this.value = e.detail.value
+        },
 	}
 };
 </script>
@@ -143,172 +159,21 @@ page {
 .rf-category {
 	background-color: $color-white;
 	/*  #ifdef  APP-PLUS  */
-	margin-top: calc(20upx + var(--status-bar-height));
+	padding-top: calc(20upx + var(--status-bar-height));
 	/*  #endif  */
 	/*模块分类*/
 	.category-list {
 		width: 100%;
 		background-color: #fff;
 		display: flex;
-		.left,
-		.right {
-			position: absolute;
-			top: 80upx;
-			/*  #ifdef  APP-PLUS  */
-			top: calc(80upx + var(--status-bar-height));
-			/*  #endif  */
-			bottom: 0upx;
-		}
-
-		.left {
-			width: 24%;
-			left: 0upx;
-			background-color: $page-color-base;
-			.row {
-				width: 100%;
-				height: 90upx;
-				display: flex;
-				align-items: center;
-
-				.text {
-					width: 100%;
-					position: relative;
-					font-size: 28upx;
-					display: flex;
-					justify-content: center;
-					color: #3c3c3c;
-
-					.block {
-						position: absolute;
-						width: 0upx;
-						left: 0;
-					}
-				}
-
-				&.on {
-					height: 100upx;
-					background-color: #fff;
-					.text {
-						font-size: 30upx;
-						font-weight: 600;
-						color: #2d2d2d;
-						.block {
-							width: 6upx;
-							height: 120%;
-							left: 10upx;
-						}
-					}
-				}
-			}
-		}
-		.right {
-			width: 76%;
-			left: 24%;
-			background-color: #fff;
-			.category {
-				width: 100%;
-				padding: 0 15upx $spacing-base;
-				.banner {
-					width: 96%;
-					margin: 10upx auto 30upx;
-					height: 24.262vw;
-					border-radius: 10upx;
-					overflow: hidden;
-					box-shadow: 0upx 5upx 20upx rgba(0, 0, 0, 0.05);
-					image {
-						width: 100%;
-						height: 24.262vw;
-					}
-				}
-				.order-by-wrapper {
-					height: 48upx;
-					line-height: 48upx;
-					display: flex;
-					justify-content: space-between;
-					margin: $spacing-sm 0;
-					font-size: $font-sm + 2upx;
-					.order-by {
-						display: flex;
-						justify-content: center;
-						align-items: center;
-						.order-by-item {
-							display: flex;
-							justify-content: center;
-							align-items: center;
-							font-size: $font-sm + 2upx;
-							margin: 0 $spacing-base 0 $spacing-sm;
-							color: $font-color-light;
-							.iconfont-group {
-								margin-top: -2upx;
-							}
-							.iconfont {
-								height: 16upx;
-								line-height: 16upx;
-								display: block;
-								margin-left: 6upx;
-								font-weight: 550;
-								font-size: $font-sm - 4upx;
-							}
-						}
-					}
-				}
-				.list {
-					margin-top: $spacing-base;
-					width: 100%;
-					display: flex;
-					flex-wrap: wrap;
-					.box {
-						width: calc(71.44vw / 3);
-						margin-bottom: $spacing-lg;
-						display: flex;
-						justify-content: center;
-						align-items: center;
-						flex-wrap: wrap;
-						image {
-							width: 64%;
-							height: calc(71.44vw / 3 * 0.64);
-						}
-						.text {
-							margin-top: 8upx;
-							width: 100%;
-							display: flex;
-							justify-content: center;
-							font-size: 26upx;
-						}
-						.category-tag {
-							width: 100%;
-							display: flex;
-							justify-content: center;
-							align-items: center;
-							padding: $spacing-sm;
-							font-size: $font-sm + 2upx;
-							margin-right: $spacing-base;
-							color: $font-color-dark;
-							background-color: $page-color-base;
-							border-radius: 6upx;
-						}
-					}
-				}
-				.second-category-text {
-					display: flex;
-					justify-content: space-between;
-				}
-				.no-data {
-					margin: 48upx 0;
-					color: $font-color-light;
-					display: flex;
-					justify-content: center;
-					align-items: center;
-
-					.iconfont {
-						margin-right: 20upx;
-						font-size: $font-lg + 16upx;
-					}
-				}
-			}
-		}
 	}
-
+    
+	.uni-list-cell {
+	  	border: 1px solid rgb(229, 229, 229)
+	}
+	.uni-section {
+		margin-bottom: 20upx;
+	}
 	.input-box {
 		height: 60upx;
 		position: relative;

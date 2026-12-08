@@ -1,13 +1,11 @@
 <template>
   <view>
-    <uni-section title="是否可清除已选项" type="line">
       <uni-data-select
         v-model="value"
         :localdata="range"
         @change="change"
         :clear="false"
       ></uni-data-select>
-    </uni-section>
 		<uni-section title="名字"  type="line">
 			<uni-easyinput class="uni-mt-5" trim="all" v-model="inputValue" placeholder="请输入内容" @input="input"></uni-easyinput>
 		</uni-section>
@@ -35,11 +33,16 @@ import uniDatetimePicker from '@dcloudio/uni-ui/lib/uni-datetime-picker/uni-date
       return {
         inputValue: '',
         single: '',
-        value: 1,
+        value: '咳嗽',
+        // range: [
+        //   { value: 0, text: "咳嗽" },
+        //   { value: 1, text: "呕吐" },
+        //   { value: 2, text: "高温" },
+        // ],
         range: [
-          { value: 0, text: "咳嗽" },
-          { value: 1, text: "呕吐" },
-          { value: 2, text: "高温" },
+          "咳嗽" ,
+          "呕吐" ,
+          "高温",
         ],
       };
     },
